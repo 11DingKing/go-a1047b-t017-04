@@ -38,12 +38,12 @@ func (s *BerthingService) CreateSlot(ctx context.Context, slot *berthing.Slot) e
 // must be confirmed) and rule four (the terminal operation-line quota).
 func (s *BerthingService) LockSlot(ctx context.Context, slotID, bookingNumber string) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	slot, err := s.store.GetSlot(ctx, slotID)
 	if err != nil {
 		return ErrSlotNotFound
 	}
-	defer s.mu.Unlock()
 
 	// Rule two: a frozen container blocks loading/berthing operations.
 	batch, err := s.store.GetBatchByBooking(ctx, bookingNumber)
